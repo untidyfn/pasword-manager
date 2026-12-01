@@ -1,0 +1,109 @@
+# ==========================================
+# 1. Virtual Environments
+# ==========================================
+venv/
+env/
+.venv/
+ENV/
+
+# ==========================================
+# 2. Python Bytecode & Cache
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================================
+# 3. Django Specific
+# ==========================================
+# Default SQLite database
+db.sqlite3
+db.sqlite3-journal
+
+# Collected static and media files
+staticfiles/
+static_root/
+media/
+
+# Logs
+*.log
+logs/
+
+# ==========================================
+# 4. Environment Variables & Secrets (CRITICAL)
+# ==========================================
+# NEVER commit your secret keys, DB passwords, or encryption keys
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets.json
+config.ini
+
+# ==========================================
+# 5. Frontend / Node (For HTMX & Assets)
+# ==========================================
+# If you decide to use npm to manage HTMX or other JS dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# 6. IDEs & Editors
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# ==========================================
+# 7. OS Generated Files
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ==========================================
+# 8. Testing & Coverage
+# ==========================================
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
