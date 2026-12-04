@@ -21,15 +21,5 @@
 </script>
 
    <template>
-    <div style="text-align: center; margin-top: 50px; font-family: sans-serif;">
-      <h1>Vue + Django Password Manager</h1>
-
-      <button @click="testConnection" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">
-        Test Connection
-      </button>
-
-      <p :style="{ color: isError ? 'red' : 'green', marginTop: '20px' }">
-        {{ message }}
-      </p>
-    </div>
+    
   </template>
