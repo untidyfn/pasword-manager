@@ -54,9 +54,9 @@ class LogoutView(APIView):
 
     def post(self, request):
         response = Response({"message": "Logged out successfully."}, status=status.HTTP_200_OK)
-        
+
         response.delete_cookie('refresh_token')
-        
+
         try:
             refresh_token = request.COOKIES.get('refresh_token')
             if refresh_token:
@@ -66,3 +66,17 @@ class LogoutView(APIView):
             pass
             
         return response
+class CookieRefreshView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        refresh_token = request.COOKIES.get('refresh_token')
+        
+        if not refresh_token:
+            return Response({"error": "No refresh token found."}, status=status.HTTP_401_UNAUTHORIZED)
+
+        try:
+            token = RefreshToken(refresh_token)
+            return Response({"access_token": str(token.access_token)}, status=status.HTTP_200_OK)
+        except Exception:
+            return Response({"error": "Invalid or expired refresh token."}, status=status.HTTP_401_UNAUTHORIZED)
