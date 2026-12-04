@@ -32,7 +32,8 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     
     # Local apps
-    'vault', 
+    'users',
+    'vault',
 ]
 
 MIDDLEWARE = [
