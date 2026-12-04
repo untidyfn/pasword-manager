@@ -1,9 +1,10 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.conf import settings
 from .serializers import RegisterSerializer
 
 class RegisterView(APIView):
@@ -22,18 +23,29 @@ class LoginView(APIView):
     def post(self, request):
         username = request.data.get('username')
         password = request.data.get('password')
+        remember = request.data.get('remember', False)
 
         user = authenticate(username=username, password=password)
 
         if user is None:
-            return Response(
-                {"error": "Invalid credentials"}, 
-                status=status.HTTP_401_UNAUTHORIZED
-            )
+            return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
 
         refresh = RefreshToken.for_user(user)
-
-        return Response({
+        response_data = {
             "access_token": str(refresh.access_token),
-            "refresh_token": str(refresh),
-        }, status=status.HTTP_200_OK)
+            "refresh_token": str(refresh), 
+        }
+        
+        response = Response(response_data, status=status.HTTP_200_OK)
+
+        if remember:
+            response.set_cookie(
+                key='refresh_token',
+                value=str(refresh),
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite='Strict',
+                max_age=604800,
+            )
+            
+        return response
