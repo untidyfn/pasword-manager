@@ -50,20 +50,20 @@ class LoginView(APIView):
             
         return response
 class LogoutView(APIView):
-    permission_classes = [IsAuthenticated] 
+    permission_classes = [AllowAny] 
 
     def post(self, request):
         response = Response({"message": "Logged out successfully."}, status=status.HTTP_200_OK)
-
+        
         response.delete_cookie('refresh_token')
-
+        
         try:
             refresh_token = request.COOKIES.get('refresh_token')
             if refresh_token:
                 token = RefreshToken(refresh_token)
                 token.blacklist()
         except Exception:
-            pass
+            pass 
             
         return response
 class CookieRefreshView(APIView):
