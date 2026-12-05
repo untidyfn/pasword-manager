@@ -97,3 +97,30 @@ class CookieAuthTests(TestCase):
         
         self.assertEqual(refresh_response.status_code, 200)
         self.assertIn('access_token', refresh_response.data)
+
+class MeViewTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(
+            username='meuser', 
+            email='me@example.com', 
+            password='strongpassword123'
+        )
+        self.url = '/api/auth/me/'
+
+    def test_unauthenticated_returns_401(self):
+        # We do NOT authenticate the client. It should fail.
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 401)
+
+    def test_authenticated_returns_profile(self):
+        # force_authenticate bypasses the JWT check for testing purposes
+        self.client.force_authenticate(user=self.user)
+        
+        response = self.client.get(self.url)
+        
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['username'], 'meuser')
+        self.assertEqual(response.data['email'], 'me@example.com')
+        self.assertIn('id', response.data)
+        self.assertIn('date_joined', response.data)
