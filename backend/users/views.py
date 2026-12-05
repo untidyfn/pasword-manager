@@ -80,3 +80,15 @@ class CookieRefreshView(APIView):
             return Response({"access_token": str(token.access_token)}, status=status.HTTP_200_OK)
         except Exception:
             return Response({"error": "Invalid or expired refresh token."}, status=status.HTTP_401_UNAUTHORIZED)
+class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        return Response({
+            'id': user.id,
+            'username': user.username,
+            'email': user.email,
+            'date_joined': user.date_joined,
+        }, status=status.HTTP_200_OK)
