@@ -124,3 +124,50 @@ class MeViewTests(TestCase):
         self.assertEqual(response.data['email'], 'me@example.com')
         self.assertIn('id', response.data)
         self.assertIn('date_joined', response.data)
+
+class ChangePasswordViewTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username='pwuser', password='oldpassword123')
+        self.client.force_authenticate(user=self.user)
+        self.url = '/api/auth/change-password/'
+
+    def test_change_password_success(self):
+        data = {
+            'old_password': 'oldpassword123',
+            'new_password': 'newpassword456',
+            'new_password_confirm': 'newpassword456'
+        }
+        response = self.client.post(self.url, data, format='json')
+        
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('newpassword456'))
+
+    def test_wrong_old_password(self):
+        data = {
+            'old_password': 'wrongpassword',
+            'new_password': 'newpassword456',
+            'new_password_confirm': 'newpassword456'
+        }
+        response = self.client.post(self.url, data, format='json')
+        self.assertEqual(response.status_code, 400)
+
+    def test_mismatched_new_passwords(self):
+        data = {
+            'old_password': 'oldpassword123',
+            'new_password': 'newpassword456',
+            'new_password_confirm': 'differentpassword789'
+        }
+        response = self.client.post(self.url, data, format='json')
+        self.assertEqual(response.status_code, 400)
+
+    def test_unauthenticated_returns_401(self):
+        self.client.force_authenticate(user=None)
+        data = {
+            'old_password': 'oldpassword123',
+            'new_password': 'newpassword456',
+            'new_password_confirm': 'newpassword456'
+        }
+        response = self.client.post(self.url, data, format='json')
+        self.assertEqual(response.status_code, 401)
