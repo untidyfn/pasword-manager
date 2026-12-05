@@ -4,7 +4,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from users.views import RegisterView, LoginView, LogoutView, CookieRefreshView, MeView
+from users.views import RegisterView, LoginView, LogoutView, CookieRefreshView, MeView, ChangePasswordView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -14,5 +14,6 @@ urlpatterns = [
     path('api/auth/login/', LoginView.as_view(), name='login'),
     path('api/auth/logout/', LogoutView.as_view(), name='logout'),
     path('api/auth/refresh/', CookieRefreshView.as_view(), name='cookie_refresh'),
-    path("api/auth/me/", MeView.as_view(), name="me"),
+    path('api/auth/me/', MeView.as_view(), name='me'),
+    path('api/auth/change-password/', ChangePasswordView.as_view(), name='change_password'),
 ]
