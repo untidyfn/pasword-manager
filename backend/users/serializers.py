@@ -1,30 +1,55 @@
+import re
 from rest_framework import serializers
 from django.contrib.auth.models import User
 
 class RegisterSerializer(serializers.ModelSerializer):
-    # enforce a minimum length.
-    password = serializers.CharField(write_only=True, min_length=8)
-    password_confirm = serializers.CharField(write_only=True, min_length=8)
+    password = serializers.CharField(write_only=True, min_length=12)
+    password_confirm = serializers.CharField(write_only=True, min_length=12)
 
     class Meta:
         model = User
         fields = ('username', 'email', 'password', 'password_confirm')
 
+    def validate_username(self, value):
+        """Check that username is not just whitespace (matches JS .trim())"""
+        if not value or not value.strip():
+            raise serializers.ValidationError("Username is required.")
+        return value
+
     def validate_email(self, value):
-        """Check that the email is unique."""
+        """Check email format and uniqueness"""
+        if not value or not value.strip():
+            raise serializers.ValidationError("Email is required.")
+        
+        if not re.match(r'\S+@\S+\.\S+', value):
+            raise serializers.ValidationError("Please enter a valid email address.")
+            
         if User.objects.filter(email=value).exists():
             raise serializers.ValidationError("A user with this email already exists.")
+        return value
+
+    def validate_password(self, value):
+        """Check password complexity rules"""
+        if not value:
+            raise serializers.ValidationError("Password is required.")
+        if len(value) < 12:
+            raise serializers.ValidationError("Password must be at least 12 characters.")
+        if not re.search(r'[A-Z]', value):
+            raise serializers.ValidationError("Password must have at least 1 capital letter.")
+        if not re.search(r'[0-9]', value):
+            raise serializers.ValidationError("Password must be at least 1 number.")
+        if not re.search(r'[!@#$%^&*]', value):
+            raise serializers.ValidationError("Password must be at least 1 special symbol.")
         return value
 
     def validate(self, attrs):
         """Check that the passwords match."""
         if attrs['password'] != attrs['password_confirm']:
-            raise serializers.ValidationError({"password": "Passwords do not match."})
+            raise serializers.ValidationError({"password_confirm": "Passwords do not match."})
         return attrs
 
     def create(self, validated_data):
         """Create and return a new user."""
-        # Remove password_confirm from the data before creating the user
         validated_data.pop('password_confirm')
         
         user = User.objects.create_user(
