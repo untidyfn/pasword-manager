@@ -45,7 +45,7 @@
               class="form-control" 
               :class="{ 'is-invalid': errors.password }"
               v-model="form.password" 
-              placeholder="At least 8 characters"
+              placeholder="At least 12 characters"
             >
             <div class="invalid-feedback">{{ errors.password }}</div>
           </div>
