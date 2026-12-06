@@ -134,13 +134,13 @@ const validateForm = () => {
   } else if (form.password.length < 12) {
     errors.password = 'Password must be at least 12 characters.'
     isValid = false
-  } else if (/[A-Z]/.test(form.password)) {
+  } else if (!/[A-Z]/.test(form.password)) {
     errors.password = 'Password must have at least 1 capital letter.'
     isValid = false
-  } else if (/[0-9]/.test(form.password)) {
+  } else if (!/[0-9]/.test(form.password)) {
     errors.password = 'Password must be at least 1 number.'
     isValid = false
-  } else if (/[!@#$%^&*]/.test(form.password)) {
+  } else if (!/[!@#$%^&*]/.test(form.password)) {
     errors.password = 'Password must be at least 1 special symbol.'
     isValid = false
   }
