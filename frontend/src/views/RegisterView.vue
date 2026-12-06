@@ -131,8 +131,17 @@ const validateForm = () => {
   if (!form.password) {
     errors.password = 'Password is required.'
     isValid = false
-  } else if (form.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters.'
+  } else if (form.password.length < 12) {
+    errors.password = 'Password must be at least 12 characters.'
+    isValid = false
+  } else if (/[A-Z]/.test(form.password)) {
+    errors.password = 'Password must have at least 1 capital letter.'
+    isValid = false
+  } else if (/[0-9]/.test(form.password)) {
+    errors.password = 'Password must be at least 1 number.'
+    isValid = false
+  } else if (/[!@#$%^&*]/.test(form.password)) {
+    errors.password = 'Password must be at least 1 special symbol.'
     isValid = false
   }
 
