@@ -23,7 +23,7 @@
           <!-- Password -->
           <div class="mb-3">
             <label for="password" class="form-label">Password</label>
-            <input type="password" id="password" class="form-control" :class="{ 'is-invalid': errors.password }" v-model="form.password" placeholder="At least 8 characters">
+            <input type="password" id="password" class="form-control" :class="{ 'is-invalid': errors.password }" v-model="form.password" placeholder="At least 12 characters">
             <div class="invalid-feedback">{{ errors.password }}</div>
           </div>
 
@@ -90,7 +90,7 @@ const validateForm = () => {
   if (!form.email.trim()) { errors.email = 'Email is required.'; isValid = false }
   else if (!/\S+@\S+\.\S+/.test(form.email)) { errors.email = 'Please enter a valid email address.'; isValid = false }
   if (!form.password) { errors.password = 'Password is required.'; isValid = false }
-  else if (form.password.length < 8) { errors.password = 'Password must be at least 8 characters.'; isValid = false }
+  else if (form.password.length < 12) { errors.password = 'Password must be at least 12 characters.'; isValid = false }
   if (form.password !== form.confirmPassword) { errors.confirmPassword = 'Passwords do not match.'; isValid = false }
   return isValid
 }

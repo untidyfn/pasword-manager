@@ -23,8 +23,8 @@ import { useAuthStore, useVaultStore, useUiStore } from './stores'
 
 const auth = useAuthStore()
 const vault = useVaultStore()
-const uiStore = useUiStore() = useUiStore()
-console.log("Stores loaded!", auth.isAuthenticated, vault.passwords.length, ui.isModalOpen)
+const uiStore = useUiStore()
+console.log("Stores loaded!", auth.isAuthenticated, vault.passwords.length, uiStore.isModalOpen)
 </script>
 
 <style>
