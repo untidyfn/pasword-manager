@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores'
 
 const apiClient = axios.create({
   baseURL: 'http://localhost:8000/api/', // The root URL for all requests
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
