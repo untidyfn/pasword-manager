@@ -21,11 +21,11 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        username = request.data.get('username')
+        login = request.data.get('login')
         password = request.data.get('password')
         remember = request.data.get('remember', False)
 
-        user = authenticate(username=username, password=password)
+        user = authenticate(request, username=login, password=password)
 
         if user is None:
             return Response({"error": "Invalid credentials"}, status=status.HTTP_401_UNAUTHORIZED)
