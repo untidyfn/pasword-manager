@@ -7,7 +7,7 @@
       
       <button 
         @click="handleLogout" 
-        class="btn btn-outline-light btn-sm" 
+        class="btn btn-outline-light btn-sm fw-bold border-2" 
         :disabled="isLoggingOut"
       >
         <span v-if="isLoggingOut" class="spinner-border spinner-border-sm me-2" role="status"></span>
