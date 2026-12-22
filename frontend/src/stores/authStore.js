@@ -22,6 +22,7 @@ export const useAuthStore = defineStore('auth', () => {
   function logout() {
     user.value = null
     accessToken.value = null
+    isAuthChecking.value = false
   }
 
   async function checkAuth() {
