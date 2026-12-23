@@ -14,8 +14,8 @@ class RegisterViewTests(TestCase):
         data = {
             'username': 'testuser',
             'email': 'test@example.com',
-            'password': 'strongpassword123',
-            'password_confirm': 'strongpassword123'
+            'password': 'Strongpassword123!',
+            'password_confirm': 'Strongpassword123!'
         }
         response = self.client.post(self.url, data, format='json')
         
