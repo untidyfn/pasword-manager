@@ -151,3 +151,11 @@ AUTHENTICATION_BACKENDS = [
     'users.backends.EmailAuthBackend',
     'django.contrib.auth.backends.ModelBackend',
 ]
+
+# ==========================================
+# WebAuthn Configuration
+# ==========================================
+
+WEBAUTHN_RP_ID = 'localhost' # In production, change to domain
+WEBAUTHN_RP_NAME = 'Password Manager'
+WEBAUTHN_ORIGIN = 'http://localhost:5173'
