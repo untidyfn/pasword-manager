@@ -129,3 +129,34 @@ class WebAuthnRegistrationOptionsView(APIView):
         request.session['webauthn_challenge'] = options.challenge
 
         return Response(json.loads(options_to_json(options)))
+class WebAuthnRegistrationVerificationView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        # Retrieve the challenge stored in session
+        challenge = request.session.get('webauthn_challenge')
+        if not challenge:
+            return Response({"error": "No registration challenge found. Please start over."}, status=400)
+
+        try:
+            # Verify the response from the user's hardware (FaceID/YubiKey)
+            credential = verify_registration_response(
+                credential=request.data,
+                expected_challenge=challenge,
+                expected_rp_id=settings.WEBAUTHN_RP_ID,
+                expected_origin=settings.WEBAUTHN_ORIGIN,
+            )
+        except InvalidRegistrationResponse as e:
+            return Response({"error": f"Verification failed: {str(e)}"}, status=400)
+
+        WebAuthnCredential.objects.create(
+            user=request.user,
+            credential_id=bytes_to_base64url(credential.credential_id),
+            public_key=bytes_to_base64url(credential.public_key),
+            sign_count=credential.sign_count,
+        )
+
+        # Clear the challenge from the session (One-time use only)
+        del request.session['webauthn_challenge']
+
+        return Response({"message": "Biometric credential registered successfully."}, status=201)
