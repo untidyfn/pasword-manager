@@ -42,13 +42,13 @@ class LoginViewTests(TestCase):
         self.user = User.objects.create_user(
             username='testuser', 
             email='test@example.com', 
-            password='strongpassword123'
+            password='Strongpassword123!'
         )
 
     def test_login_success(self):
         data = {
-            'username': 'testuser',
-            'password': 'strongpassword123'
+            'login': 'testuser',
+            'password': 'Strongpassword123!'
         }
         response = self.client.post(self.url, data, format='json')
         
@@ -58,8 +58,8 @@ class LoginViewTests(TestCase):
 
     def test_login_invalid_credentials(self):
         data = {
-            'username': 'testuser',
-            'password': 'wrongpassword'
+            'login': 'testuser',
+            'password': 'Wrongpassword123!'
         }
         response = self.client.post(self.url, data, format='json')
         
