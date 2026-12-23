@@ -69,13 +69,13 @@ class LoginViewTests(TestCase):
 class CookieAuthTests(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.user = User.objects.create_user(username='cookieuser', password='strongpassword123')
+        self.user = User.objects.create_user(username='cookieuser', password='Strongpassword123!')
         self.login_url = '/api/auth/login/'
         self.logout_url = '/api/auth/logout/'
         self.refresh_url = '/api/auth/refresh/'
 
     def test_login_sets_cookie_when_remember_is_true(self):
-        data = {'username': 'cookieuser', 'password': 'strongpassword123', 'remember': True}
+        data = {'login': 'cookieuser', 'password': 'Strongpassword123!', 'remember': True}
         response = self.client.post(self.login_url, data, format='json')
         
         self.assertEqual(response.status_code, 200)
@@ -83,7 +83,7 @@ class CookieAuthTests(TestCase):
         self.assertTrue(response.cookies['refresh_token']['httponly'])
 
     def test_logout_clears_cookie(self):
-        login_data = {'username': 'cookieuser', 'password': 'strongpassword123', 'remember': True}
+        login_data = {'login': 'cookieuser', 'password': 'Strongpassword123!', 'remember': True}
         login_response = self.client.post(self.login_url, login_data, format='json')
 
         logout_response = self.client.post(self.logout_url)
@@ -93,7 +93,7 @@ class CookieAuthTests(TestCase):
         self.assertEqual(logout_response.cookies['refresh_token']['max-age'], 0)
 
     def test_refresh_works_with_cookie(self):
-        login_data = {'username': 'cookieuser', 'password': 'strongpassword123', 'remember': True}
+        login_data = {'login': 'cookieuser', 'password': 'Strongpassword123!', 'remember': True}
         self.client.post(self.login_url, login_data, format='json')
         
         refresh_response = self.client.post(self.refresh_url)
