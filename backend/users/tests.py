@@ -1,6 +1,8 @@
 from django.test import TestCase
 from rest_framework.test import APIClient
 from django.contrib.auth.models import User
+from unittest.mock import patch, MagicMock
+from .models import WebAuthnCredential
 
 class RegisterViewTests(TestCase):
     def setUp(self):
@@ -171,3 +173,49 @@ class ChangePasswordViewTests(TestCase):
         }
         response = self.client.post(self.url, data, format='json')
         self.assertEqual(response.status_code, 401)
+
+class WebAuthnRegistrationTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username='webauthnuser', password='strongpassword123')
+        self.client.force_authenticate(user=self.user)
+
+    @patch('users.views.generate_registration_options')
+    def test_options_endpoint_returns_challenge(self, mock_generate):
+        # Mock the library to return fake options
+        mock_options = MagicMock()
+        mock_options.challenge = b'fake_challenge_bytes'
+        mock_generate.return_value = mock_options
+        
+        with patch('users.views.options_to_json', return_value='{"challenge": "fake"}'):
+            response = self.client.post('/api/auth/webauthn/register/options/')
+            
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('webauthn_challenge', self.client.session)
+
+    @patch('users.views.verify_registration_response')
+    def test_verify_endpoint_saves_credential(self, mock_verify):
+        # Set up the session challenge manually
+        session = self.client.session
+        session['webauthn_challenge'] = b'fake_challenge_bytes'
+        session.save()
+
+        # Mock the verification result
+        mock_credential = MagicMock()
+        mock_credential.credential_id = b'fake_credential_id'
+        mock_credential.public_key = b'fake_public_key'
+        mock_credential.sign_count = 0
+        mock_verify.return_value = mock_credential
+
+        # Send the fake client response
+        response = self.client.post('/api/auth/webauthn/register/verify/', {
+            "id": "fake_id",
+            "rawId": "fake_raw_id",
+            "response": {}
+        }, format='json')
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(WebAuthnCredential.objects.filter(user=self.user).exists())
+        
+        # Ensure challenge was cleared
+        self.assertNotIn('webauthn_challenge', self.client.session)
