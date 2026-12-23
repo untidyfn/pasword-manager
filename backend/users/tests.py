@@ -1,3 +1,4 @@
+import base64
 from django.test import TestCase
 from rest_framework.test import APIClient
 from django.contrib.auth.models import User
@@ -197,7 +198,8 @@ class WebAuthnRegistrationTests(TestCase):
     def test_verify_endpoint_saves_credential(self, mock_verify):
         # Set up the session challenge manually
         session = self.client.session
-        session['webauthn_challenge'] = b'fake_challenge_bytes'
+        challenge_b64 = base64.urlsafe_b64encode(b'fake_challenge_bytes').decode('utf-8')
+        session['webauthn_challenge'] = challenge_b64
         session.save()
 
         # Mock the verification result
