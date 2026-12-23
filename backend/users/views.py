@@ -1,3 +1,4 @@
+import json
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -6,6 +7,11 @@ from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.conf import settings
 from .serializers import RegisterSerializer, ChangePasswordSerializer
+from webauthn import generate_registration_options, verify_registration_response
+from webauthn.helpers import bytes_to_base64url, options_to_json
+# Make sure the webauthn version is 2.0+
+from webauthn.helpers.exceptions import InvalidRegistrationResponse
+from .models import WebAuthnCredential
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
@@ -105,3 +111,21 @@ class ChangePasswordView(APIView):
         user.save()
 
         return Response({"message": "Password changed successfully."}, status=status.HTTP_200_OK)
+class WebAuthnRegistrationOptionsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        
+        # Generate the cryptographic challenge and options
+        options = generate_registration_options(
+            rp_id=settings.WEBAUTHN_RP_ID,
+            rp_name=settings.WEBAUTHN_RP_NAME,
+            user_id=str(user.id),
+            user_name=user.username,
+        )
+
+        # Store the challenge in the session to verify it later.
+        request.session['webauthn_challenge'] = options.challenge
+
+        return Response(json.loads(options_to_json(options)))
