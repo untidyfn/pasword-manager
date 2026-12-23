@@ -4,7 +4,11 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from users.views import RegisterView, LoginView, LogoutView, CookieRefreshView, MeView, ChangePasswordView
+from users.views import (
+    RegisterView, LoginView, LogoutView, 
+    CookieRefreshView, MeView, ChangePasswordView,
+    WebAuthnRegistrationOptionsView, WebAuthnRegistrationVerificationView
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -16,4 +20,6 @@ urlpatterns = [
     path('api/auth/refresh/', CookieRefreshView.as_view(), name='cookie_refresh'),
     path('api/auth/me/', MeView.as_view(), name='me'),
     path('api/auth/change-password/', ChangePasswordView.as_view(), name='change_password'),
+    path('api/auth/webauthn/register/options/', WebAuthnRegistrationOptionsView.as_view(), name='webauthn_options'),
+    path('api/auth/webauthn/register/verify/', WebAuthnRegistrationVerificationView.as_view(), name='webauthn_verify'),
 ]
