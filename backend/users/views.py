@@ -1,4 +1,5 @@
 import json
+import base64
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -126,7 +127,8 @@ class WebAuthnRegistrationOptionsView(APIView):
         )
 
         # Store the challenge in the session to verify it later.
-        request.session['webauthn_challenge'] = options.challenge
+        challenge_b64 = base64.urlsafe_b64encode(options.challenge).decode('utf-8')
+        request.session['webauthn_challenge'] = challenge_b64
 
         return Response(json.loads(options_to_json(options)))
 class WebAuthnRegistrationVerificationView(APIView):
@@ -134,9 +136,11 @@ class WebAuthnRegistrationVerificationView(APIView):
 
     def post(self, request):
         # Retrieve the challenge stored in session
-        challenge = request.session.get('webauthn_challenge')
-        if not challenge:
+        challenge_b64 = request.session.get('webauthn_challenge')
+        if not challenge_b64:
             return Response({"error": "No registration challenge found. Please start over."}, status=400)
+
+        challenge = base64.urlsafe_b64decode(challenge_b64)
 
         try:
             # Verify the response from the user's hardware (FaceID/YubiKey)
