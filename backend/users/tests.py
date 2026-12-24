@@ -221,3 +221,58 @@ class WebAuthnRegistrationTests(TestCase):
         
         # Ensure challenge was cleared
         self.assertNotIn('webauthn_challenge', self.client.session)
+
+class WebAuthnLoginTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username='webauthnuser', password='strongpassword123')
+        
+        # Create a fake credential in the DB
+        self.credential = WebAuthnCredential.objects.create(
+            user=self.user,
+            credential_id=base64.urlsafe_b64encode(b'fake_credential_id').decode('utf-8').rstrip('='),
+            public_key='fake_public_key',
+            sign_count=0,
+        )
+        self.options_url = '/api/auth/webauthn/login/options/'
+        self.verify_url = '/api/auth/webauthn/login/verify/'
+
+    @patch('users.views.generate_authentication_options')
+    def test_login_options_returns_challenge(self, mock_generate):
+        mock_options = MagicMock()
+        mock_options.challenge = b'fake_login_challenge'
+        mock_generate.return_value = mock_options
+        
+        with patch('users.views.options_to_json', return_value='{"challenge": "fake"}'):
+            response = self.client.post(self.options_url, {"username": "webauthnuser"}, format='json')
+            
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('webauthn_login_challenge', self.client.session)
+
+    @patch('users.views.verify_authentication_response')
+    def test_login_verify_returns_tokens(self, mock_verify):
+        # Set up session challenge
+        session = self.client.session
+        challenge_b64 = base64.urlsafe_b64encode(b'fake_login_challenge').decode('utf-8')
+        session['webauthn_login_challenge'] = challenge_b64
+        session.save()
+
+        # Mock the verification result
+        mock_auth = MagicMock()
+        mock_auth.credential_id = b'fake_credential_id' 
+        mock_auth.new_sign_count = 1
+        mock_verify.return_value = mock_auth
+
+        # Send the fake client response
+        response = self.client.post(self.verify_url, {
+            "id": "fake_id",
+            "rawId": "fake_raw_id",
+            "response": {}
+        }, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('access_token', response.data)
+        
+        # Verify sign count was updated in DB
+        self.credential.refresh_from_db()
+        self.assertEqual(self.credential.sign_count, 1)
