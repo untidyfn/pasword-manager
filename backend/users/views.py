@@ -5,13 +5,19 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.conf import settings
 from .serializers import RegisterSerializer, ChangePasswordSerializer
-from webauthn import generate_registration_options, verify_registration_response
-from webauthn.helpers import bytes_to_base64url, options_to_json
+from webauthn import (
+    generate_registration_options,
+    verify_registration_response,
+    generate_authentication_options,
+    verify_authentication_response,
+)
+from webauthn.helpers import bytes_to_base64url, options_to_json, base64url_to_bytes
 # Make sure the webauthn version is 2.0+
-from webauthn.helpers.exceptions import InvalidRegistrationResponse
+from webauthn.helpers.exceptions import InvalidRegistrationResponse, InvalidAuthenticationResponse
 from .models import WebAuthnCredential
 
 class RegisterView(APIView):
@@ -164,3 +170,39 @@ class WebAuthnRegistrationVerificationView(APIView):
         del request.session['webauthn_challenge']
 
         return Response({"message": "Biometric credential registered successfully."}, status=201)
+class WebAuthnLoginOptionsView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        username = request.data.get('username')
+        if not username:
+            return Response({"error": "Username is required."}, status=400)
+        try:
+            user = User.objects.get(username=username)
+            credentials = WebAuthnCredential.objects.filter(user=user)
+        except User.DoesNotExist:
+            return Response({"error": "Invalid credentials."}, status=401)
+
+        if not credentials.exists():
+            return Response({"error": "No biometric keys registered for this user."}, status=400)
+
+        allowed_credentials = [
+            {
+                "id": base64url_to_bytes(cred.credential_id),
+                "type": "public-key",
+            }
+            for cred in credentials
+        ]
+
+        # Generate the authentication challenge
+        options = generate_authentication_options(
+            rp_id=settings.WEBAUTHN_RP_ID,
+            user_verification="preferred",
+            allowed_credentials=allowed_credentials,
+        )
+
+        # Store challenge in session
+        challenge_b64 = base64.urlsafe_b64encode(options.challenge).decode('utf-8')
+        request.session['webauthn_login_challenge'] = challenge_b64
+
+        return Response(json.loads(options_to_json(options)))
