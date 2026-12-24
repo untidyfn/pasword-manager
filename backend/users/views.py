@@ -206,3 +206,46 @@ class WebAuthnLoginOptionsView(APIView):
         request.session['webauthn_login_challenge'] = challenge_b64
 
         return Response(json.loads(options_to_json(options)))
+class WebAuthnLoginVerificationView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        challenge_b64 = request.session.get('webauthn_login_challenge')
+        if not challenge_b64:
+            return Response({"error": "No login challenge found."}, status=400)
+
+        challenge = base64.urlsafe_b64decode(challenge_b64)
+
+        try:
+            # Verify the assertion from the user's hardware
+            authentication = verify_authentication_response(
+                credential=request.data,
+                expected_challenge=challenge,
+                expected_rp_id=settings.WEBAUTHN_RP_ID,
+                expected_origin=settings.WEBAUTHN_ORIGIN,
+            )
+        except InvalidAuthenticationResponse as e:
+            return Response({"error": f"Verification failed: {str(e)}"}, status=400)
+
+        # Find the credential in the database
+        credential_id = bytes_to_base64url(authentication.credential_id)
+        try:
+            db_credential = WebAuthnCredential.objects.get(credential_id=credential_id)
+        except WebAuthnCredential.DoesNotExist:
+            return Response({"error": "Credential not found."}, status=400)
+
+        # Update the sign count to prevent replay attacks
+        db_credential.sign_count = authentication.new_sign_count
+        db_credential.save()
+
+        # Generate JWT tokens for the user
+        user = db_credential.user
+        refresh = RefreshToken.for_user(user)
+
+        # Clear the challenge
+        del request.session['webauthn_login_challenge']
+
+        return Response({
+            "access_token": str(refresh.access_token),
+            "refresh_token": str(refresh),
+        }, status=200)
