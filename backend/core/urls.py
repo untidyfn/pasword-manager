@@ -8,7 +8,8 @@ from users.views import (
     RegisterView, LoginView, LogoutView, 
     CookieRefreshView, MeView, ChangePasswordView,
     WebAuthnRegistrationOptionsView, WebAuthnRegistrationVerificationView,
-    WebAuthnLoginOptionsView, WebAuthnLoginVerificationView
+    WebAuthnLoginOptionsView, WebAuthnLoginVerificationView,
+    WebAuthnStatusView,
 )
 
 urlpatterns = [
@@ -25,4 +26,5 @@ urlpatterns = [
     path('api/auth/webauthn/register/verify/', WebAuthnRegistrationVerificationView.as_view(), name='webauthn_verify'),
     path('api/auth/webauthn/login/options/', WebAuthnLoginOptionsView.as_view(), name='webauthn_login_options'),
     path('api/auth/webauthn/login/verify/', WebAuthnLoginVerificationView.as_view(), name='webauthn_login_verify'),
+    path('api/auth/webauthn/status/', WebAuthnStatusView.as_view(), name='webauthn_status')
 ]
