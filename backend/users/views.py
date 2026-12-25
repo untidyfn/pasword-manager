@@ -249,3 +249,9 @@ class WebAuthnLoginVerificationView(APIView):
             "access_token": str(refresh.access_token),
             "refresh_token": str(refresh),
         }, status=200)
+class WebAuthnStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        has_credential = WebAuthnCredential.objects.filter(user=request.user).exists()
+        return Response({"has_credential": has_credential})
